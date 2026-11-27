@@ -1,0 +1,47 @@
+name: Examples
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go production and simulation configurations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/go
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Test default build
+        run: go test ./...
+      - name: Test simulation build
+        run: go test -tags simulation ./...
+      - name: Vet default build
+        run: go vet ./...
+      - name: Build both configurations
+        run: |
+          go build ./...
+          go build -tags simulation ./...
+  python:
+    name: Python model, SQLite, and deployment tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Run component, adapter, and packaging tests
+        run: python -m unittest discover -s tests -v
