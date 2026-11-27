@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.test
+*.out
+*.db
+*.db-shm
+*.db-wal
